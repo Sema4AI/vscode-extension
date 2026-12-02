@@ -18,6 +18,12 @@ except ImportError:
 sema4ai_code.import_robocorp_ls_core()
 
 
+# After `playwright codegen` exits, how long to wait for the rest of its output.
+# The output only ends when every process holding the pipe closes it, and a
+# process started by codegen (i.e.: the playwright node driver) may outlive it.
+READ_OUTPUT_AFTER_EXIT_TIMEOUT = 5
+
+
 class InstallError(RuntimeError):
     """Error encountered during browser install"""
 
@@ -73,6 +79,7 @@ def run_playwright_in_thread(launched_event):
         )
 
         full_output = []
+        process = None
         try:
             target_html = os.path.join(
                 os.path.dirname(__file__), "playwright_template.html"
@@ -123,7 +130,9 @@ def run_playwright_in_thread(launched_event):
 
             # wait for playwright process to finish
             returncode = process.wait()
-            stdout_reader.join()
+            # Don't wait forever for a process which outlived codegen: report
+            # the output read so far (the reader is a daemon thread).
+            stdout_reader.join(timeout=READ_OUTPUT_AFTER_EXIT_TIMEOUT)
 
             if returncode != 0:
                 future.set_exception(
@@ -139,6 +148,10 @@ def run_playwright_in_thread(launched_event):
             launched_event_timer.cancel()
             future.set_exception(e)
         finally:
+            # Don't leave codegen running if we got here before it finished
+            # (i.e.: an error while starting to read its output).
+            if process is not None and process.poll() is None:
+                process.kill()
             # If it still wasn't set, set it now.
             launched_event.set()
 
