@@ -18,6 +18,12 @@ except ImportError:
 sema4ai_code.import_robocorp_ls_core()
 
 
+# After `playwright codegen` exits, how long to wait for the rest of its output.
+# The output only ends when every process holding the pipe closes it, and a
+# process started by codegen (i.e.: the playwright node driver) may outlive it.
+READ_OUTPUT_AFTER_EXIT_TIMEOUT = 5
+
+
 class InstallError(RuntimeError):
     """Error encountered during browser install"""
 
@@ -73,6 +79,7 @@ def run_playwright_in_thread(launched_event):
         )
 
         full_output = []
+        process = None
         try:
             target_html = os.path.join(
                 os.path.dirname(__file__), "playwright_template.html"
@@ -104,11 +111,28 @@ def run_playwright_in_thread(launched_event):
             # may also be related to VSCode + Windows 11 + Windows Defender + python
             _stdin_write(process, b"\n")
 
+            # Read stdout in a separate thread so it can't deadlock on a full
+            # pipe buffer while we wait for the process to finish, and so we
+            # actually have output to report if it fails.
+            def _read_stdout():
+                try:
+                    for line in iter(process.stdout.readline, b""):
+                        full_output.append(line.decode(errors="replace"))
+                except Exception:
+                    pass
+
+            stdout_reader = threading.Thread(target=_read_stdout, daemon=True)
+            stdout_reader.name = "Read Playwright Stdout Thread"
+            stdout_reader.start()
+
             # launch event timer -> it will release the lock on the launch event
             launched_event_timer.start()
 
             # wait for playwright process to finish
             returncode = process.wait()
+            # Don't wait forever for a process which outlived codegen: report
+            # the output read so far (the reader is a daemon thread).
+            stdout_reader.join(timeout=READ_OUTPUT_AFTER_EXIT_TIMEOUT)
 
             if returncode != 0:
                 future.set_exception(
@@ -124,6 +148,10 @@ def run_playwright_in_thread(launched_event):
             launched_event_timer.cancel()
             future.set_exception(e)
         finally:
+            # Don't leave codegen running if we got here before it finished
+            # (i.e.: an error while starting to read its output).
+            if process is not None and process.poll() is None:
+                process.kill()
             # If it still wasn't set, set it now.
             launched_event.set()
 
