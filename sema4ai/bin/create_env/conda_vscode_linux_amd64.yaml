@@ -5,7 +5,7 @@ channels:
 
 dependencies:
     - python=3.13.18 # https://pyreadiness.org/3.13/
-    - openssl=3.5.9 # 3.5 is the OpenSSL LTS line (3.6 is end of life): https://openssl-library.org/policies/releasestrat/
+    - openssl=3.5.10 # 3.5 is the OpenSSL LTS line (3.6 is end of life): https://openssl-library.org/policies/releasestrat/
     - uv=0.13.7 # https://github.com/astral-sh/uv/blob/main/CHANGELOG.md
     - pyyaml=6.0.3
     - msgspec=0.22.0

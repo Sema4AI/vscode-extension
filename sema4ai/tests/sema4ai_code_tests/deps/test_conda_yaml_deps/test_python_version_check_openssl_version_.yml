@@ -1,4 +1,4 @@
-- message: Consider updating openssl to a newer version (at least openssl 3.5.9 is
+- message: Consider updating openssl to a newer version (at least openssl 3.5.10 is
     recommended as it has known security fixes).
   range:
     end:

@@ -161,7 +161,7 @@ async function downloadRcc(
 
 // Note: python tests scan this file and get these constants, so, if the format
 // changes the (failing) test also needs to change.
-const BASENAME_PREBUILT_WIN_AMD64 = "d453bbe7366af46e-windows_amd64.zip";
+const BASENAME_PREBUILT_WIN_AMD64 = "4583331701482fe9-windows_amd64.zip";
 const BASENAME_PREBUILT_LINUX_AMD64 = "0506c6cd55829a90-linux_amd64.zip";
 const BASENAME_PREBUILT_DARWIN_ARM64 = "90ee58a8b7e9126c-darwin_arm64.zip";
 

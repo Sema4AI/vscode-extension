@@ -188,7 +188,7 @@ class BaseAnalyzer:
 
         if dep_vspec is not None:
             vspec = VersionSpec(dep_vspec)
-            # openssl should be 3.5.9 (LTS) or newer, so, check if an older version matches.
+            # openssl should be 3.5.10 (LTS) or newer, so, check if an older version matches.
             for old_version in _iter_old_openssl_versions():
                 if vspec.match(old_version):
                     dep_range = self._conda_deps.get_dep_range("openssl")
@@ -197,7 +197,7 @@ class BaseAnalyzer:
                         "range": dep_range,
                         "severity": _DiagnosticSeverity.Warning,
                         "source": "sema4ai",
-                        "message": "Consider updating openssl to a newer version (at least openssl 3.5.9 is recommended as it has known security fixes).",
+                        "message": "Consider updating openssl to a newer version (at least openssl 3.5.10 is recommended as it has known security fixes).",
                     }
 
                     yield diagnostic
@@ -276,7 +276,7 @@ class BaseAnalyzer:
 
 def _iter_old_openssl_versions() -> Iterator[str]:
     """
-    Provides the openssl versions older than 3.5.9 (as available in conda-forge).
+    Provides the openssl versions older than 3.5.10 (as available in conda-forge).
     """
     import string
 
@@ -289,7 +289,7 @@ def _iter_old_openssl_versions() -> Iterator[str]:
         for patch in range(30):
             yield f"3.{minor}.{patch}"
 
-    for patch in range(9):
+    for patch in range(10):
         yield f"3.5.{patch}"
 
 
