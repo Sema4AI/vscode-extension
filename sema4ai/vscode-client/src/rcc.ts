@@ -122,6 +122,30 @@ async function checkCachedEnvValid(env): Promise<boolean> {
 export const MACOS_INTEL_NOT_SUPPORTED_MESSAGE =
     "macOS Intel (x86_64) is not supported by this version of the Sema4.ai SDK extension. On an Intel Mac, use version 2.19.0 (the last version supporting macOS Intel): in the Extensions view, right-click Sema4.ai SDK and select 'Install Specific Version...'. Newer versions require a Mac with Apple Silicon (arm64).";
 
+// RCC v21.5.0 is built with Go 1.27, which requires macOS 13 Ventura or later.
+// os.release() is the Darwin kernel version: Darwin 22 is macOS 13 (Darwin 20 is macOS 11).
+const MIN_DARWIN_MAJOR_VERSION = 22;
+
+/**
+ * @returns the message to show if this macOS is older than the RCC the extension uses supports,
+ * or undefined if it's supported (or this isn't macOS).
+ */
+export function getMacOSTooOldMessage(): string | undefined {
+    if (process.platform !== "darwin") {
+        return undefined;
+    }
+    const darwinMajor = parseInt(os.release().split(".")[0], 10);
+    if (isNaN(darwinMajor) || darwinMajor >= MIN_DARWIN_MAJOR_VERSION) {
+        return undefined;
+    }
+    const current = darwinMajor >= 20 ? `macOS ${darwinMajor - 9}` : `This macOS version (Darwin ${os.release()})`;
+    return (
+        `${current} is not supported by this version of the Sema4.ai SDK extension: it requires macOS 13 Ventura or later. ` +
+        "Update macOS, or use version 3.0.0 (the last version supporting macOS 12 Monterey): in the Extensions view, " +
+        "right-click Sema4.ai SDK and select 'Install Specific Version...'."
+    );
+}
+
 async function downloadRcc(
     progress: Progress<{ message?: string; increment?: number }>,
     token: CancellationToken
@@ -141,6 +165,10 @@ async function downloadRcc(
         }
     } else if (process.platform == "darwin") {
         if (process.arch === "arm64") {
+            const macOSTooOldMessage = getMacOSTooOldMessage();
+            if (macOSTooOldMessage) {
+                throw new Error(macOSTooOldMessage);
+            }
             relativePath = "/macos-arm64/rcc";
         } else {
             throw new Error(MACOS_INTEL_NOT_SUPPORTED_MESSAGE);
