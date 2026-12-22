@@ -8,6 +8,11 @@
 - When the Playwright Recorder fails, the output shows the error of `playwright codegen` (it was empty), and a failure is reported even if a process started by the recorder keeps running.
 
 - CVE updates: `pillow` updated to 13.0.0; npm build dependencies updated (`@vscode/vsce` 4.1.1, `qs` 6.17.1, `@azure/msal-node` 7.2.3)
+- Update RCC to `v21.5.0` (Go 1.27.5 CVE fixes). On macOS, RCC now requires macOS 13 Ventura or later.
+  - **macOS 12 Monterey and older are no longer supported.** On them, the extension is disabled at startup with a message to update macOS or to use version `3.0.0` (Extensions view: right-click Sema4.ai SDK > _Install Specific Version..._).
+- Base environment now pins `openssl=3.5.10` (OpenSSL 3.5 LTS security fixes); prebuilt base environments rebuilt for all supported platforms
+- `conda.yaml`: versions of `openssl` older than `3.5.10` show a warning to update
+- CVE updates: `semver` (node) updated to 7.8.6; `semver` (Python, development dependency) updated to 3.2.2; removed the unused `rimraf` dependency (and with it `glob` 7)
 
 ## New in 3.0.0 (2026-11-16)
 

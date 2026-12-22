@@ -38,7 +38,7 @@ Version 3 of the extension no longer supports Agent and Action Packages. To keep
 
 ### Requirements
 
-Supported operating systems: Windows (x64), Linux (x64) or macOS on Apple Silicon (arm64). macOS on Intel (x64) is not supported.
+Supported operating systems: Windows (x64), Linux (x64) or macOS 13 Ventura or later on Apple Silicon (arm64). macOS on Intel (x64) is not supported. On macOS 12 Monterey, use version 3.0.0 of the extension.
 
 ### Configuration
 

@@ -10,6 +10,7 @@ import { fileExists, getExtensionRelativeFile, makeDirs, verifyFileExists } from
 import {
     collectBaseEnv,
     feedbackRobocorpCodeError,
+    getMacOSTooOldMessage,
     getRccLocation,
     getRobocorpHome,
     MACOS_INTEL_NOT_SUPPORTED_MESSAGE,
@@ -550,6 +551,11 @@ class StartupHelper {
             case "darwin":
                 if (process.arch !== "arm64") {
                     this.error("INIT_UNSUPPORTED_PLATFORM", MACOS_INTEL_NOT_SUPPORTED_MESSAGE);
+                    return;
+                }
+                const macOSTooOldMessage = getMacOSTooOldMessage();
+                if (macOSTooOldMessage) {
+                    this.error("INIT_UNSUPPORTED_PLATFORM", macOSTooOldMessage);
                     return;
                 }
                 this.robotConda = getExtensionRelativeFile("../../bin/create_env/conda_vscode_darwin_arm64.yaml");

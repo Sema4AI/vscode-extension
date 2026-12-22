@@ -122,6 +122,30 @@ async function checkCachedEnvValid(env): Promise<boolean> {
 export const MACOS_INTEL_NOT_SUPPORTED_MESSAGE =
     "macOS Intel (x86_64) is not supported by this version of the Sema4.ai SDK extension. On an Intel Mac, use version 2.19.0 (the last version supporting macOS Intel): in the Extensions view, right-click Sema4.ai SDK and select 'Install Specific Version...'. Newer versions require a Mac with Apple Silicon (arm64).";
 
+// RCC v21.5.0 is built with Go 1.27, which requires macOS 13 Ventura or later.
+// os.release() is the Darwin kernel version: Darwin 22 is macOS 13 (Darwin 20 is macOS 11).
+const MIN_DARWIN_MAJOR_VERSION = 22;
+
+/**
+ * @returns the message to show if this macOS is older than the RCC the extension uses supports,
+ * or undefined if it's supported (or this isn't macOS).
+ */
+export function getMacOSTooOldMessage(): string | undefined {
+    if (process.platform !== "darwin") {
+        return undefined;
+    }
+    const darwinMajor = parseInt(os.release().split(".")[0], 10);
+    if (isNaN(darwinMajor) || darwinMajor >= MIN_DARWIN_MAJOR_VERSION) {
+        return undefined;
+    }
+    const current = darwinMajor >= 20 ? `macOS ${darwinMajor - 9}` : `This macOS version (Darwin ${os.release()})`;
+    return (
+        `${current} is not supported by this version of the Sema4.ai SDK extension: it requires macOS 13 Ventura or later. ` +
+        "Update macOS, or use version 3.0.0 (the last version supporting macOS 12 Monterey): in the Extensions view, " +
+        "right-click Sema4.ai SDK and select 'Install Specific Version...'."
+    );
+}
+
 async function downloadRcc(
     progress: Progress<{ message?: string; increment?: number }>,
     token: CancellationToken
@@ -141,6 +165,10 @@ async function downloadRcc(
         }
     } else if (process.platform == "darwin") {
         if (process.arch === "arm64") {
+            const macOSTooOldMessage = getMacOSTooOldMessage();
+            if (macOSTooOldMessage) {
+                throw new Error(macOSTooOldMessage);
+            }
             relativePath = "/macos-arm64/rcc";
         } else {
             throw new Error(MACOS_INTEL_NOT_SUPPORTED_MESSAGE);
@@ -153,7 +181,7 @@ async function downloadRcc(
             throw new Error("Currently only Linux amd64 is supported.");
         }
     }
-    const RCC_VERSION = "v21.4.2";
+    const RCC_VERSION = "v21.5.0";
     const prefix = "https://cdn.sema4.ai/rcc/releases/" + RCC_VERSION;
     const url: string = prefix + relativePath;
     return await downloadWithProgress(url, progress, token, location);
@@ -161,9 +189,9 @@ async function downloadRcc(
 
 // Note: python tests scan this file and get these constants, so, if the format
 // changes the (failing) test also needs to change.
-const BASENAME_PREBUILT_WIN_AMD64 = "d453bbe7366af46e-windows_amd64.zip";
-const BASENAME_PREBUILT_LINUX_AMD64 = "0506c6cd55829a90-linux_amd64.zip";
-const BASENAME_PREBUILT_DARWIN_ARM64 = "90ee58a8b7e9126c-darwin_arm64.zip";
+const BASENAME_PREBUILT_WIN_AMD64 = "4583331701482fe9-windows_amd64.zip";
+const BASENAME_PREBUILT_LINUX_AMD64 = "809369dfb3d49365-linux_amd64.zip";
+const BASENAME_PREBUILT_DARWIN_ARM64 = "c81558a29e23668e-darwin_arm64.zip";
 
 function getBaseAsZipBasename() {
     let basename: string;

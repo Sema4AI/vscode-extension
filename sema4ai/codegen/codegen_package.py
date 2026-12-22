@@ -60,7 +60,6 @@ def get_json_contents():
         "devDependencies": {
             "@types/mocha": "^2.2.32",
             "@types/node": "~22.15.35",
-            "@types/rimraf": "^3.0.2",
             "@types/vscode": "1.101.0",
             "@vscode/vsce": "^4.1.1",
             "prettier": "2.4.1",
@@ -70,7 +69,6 @@ def get_json_contents():
             "http-proxy-agent": "^2.1.0",
             "https-proxy-agent": "^2.2.4",
             "path-exists": "^4.0.0",
-            "rimraf": "^3.0.2",
             "vscode-languageclient": "^7.0.0",
             "vscode-nls": "^4.1.2",
         },
