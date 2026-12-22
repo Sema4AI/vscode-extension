@@ -63,7 +63,7 @@ def download_rcc(
     """
     from sema4ai_code.tools import download_tool
 
-    RCC_VERSION = "v21.4.2"
+    RCC_VERSION = "v21.5.0"
     download_tool(
         Tool.RCC,
         location,
