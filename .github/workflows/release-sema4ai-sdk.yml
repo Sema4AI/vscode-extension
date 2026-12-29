@@ -6,9 +6,8 @@ on:
 name: Release - Sema4.ai Extension
 
 env:
-  # Publishing to Open VSX is disabled until VSCODE_OPEN_VSX_TOKEN is renewed
-  # (the current token has expired). Set to "true" to publish again.
-  PUBLISH_TO_OPEN_VSX: "false"
+  # Set to "false" to skip publishing to Open VSX (i.e.: if VSCODE_OPEN_VSX_TOKEN has expired).
+  PUBLISH_TO_OPEN_VSX: "true"
 
 jobs:
   deploy:

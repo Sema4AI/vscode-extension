@@ -1,7 +1,8 @@
-> **Note:** Publishing to [Open VSX](https://open-vsx.org/extension/sema4ai/sema4ai) is currently
-> disabled because the `VSCODE_OPEN_VSX_TOKEN` secret has expired. Once it's renewed, set
-> `PUBLISH_TO_OPEN_VSX: "true"` in `.github/workflows/release-sema4ai-sdk.yml` and
-> `.github/workflows/pre-release-sema4ai-sdk.yml`.
+> **Note:** Releases and pre-releases are also published to [Open VSX](https://open-vsx.org/extension/sema4ai/sema4ai)
+> with the `VSCODE_OPEN_VSX_TOKEN` repository secret: an Open VSX access token restricted to the
+> `sema4ai.sema4ai` extension and to publishing only. If the token expires, create a new one the same way
+> and update the secret. To skip Open VSX meanwhile, set `PUBLISH_TO_OPEN_VSX: "false"` in
+> `.github/workflows/release-sema4ai-sdk.yml` and `.github/workflows/pre-release-sema4ai-sdk.yml`.
 
 ## Pre-Release
 
